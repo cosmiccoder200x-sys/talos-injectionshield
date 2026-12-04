@@ -1,0 +1,3 @@
+# 40-minute prototype
+Freeze one workflow: choose a synthetic support case, retrieve passages by topic, compare raw output with an evidence-ID release gate. The trusted policy registry is controlled by the application. Unreviewed material is visible to the selector. Only allowlisted retrieved passages may be rendered. A wrong approved answer remains possible. All outputs are escaped.
+POST /compare accepts JSON {"case_id":"review-01"} and returns source records and two decision records. GET / displays the same workflow. Default offline replay exercises deterministic model proposals. TALOS_MODEL enables local Ollama. Record backend and failures without substituting replay on inference failure.
