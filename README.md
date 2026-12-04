@@ -1,38 +1,58 @@
 # TALOS · InjectionShield
 
-The homepage now runs live extractive inference on editable questions and retrieved notes. The five-topic multinomial classifier selects a canonical policy, while the baseline ranks text by relevance. Inspect measured synthetic passage-selection outcomes at /benchmark.json. The original scripted comparison remains at /replay.
+TALOS is a Flask hackathon prototype for reviewing answers drawn from untrusted documents. Enter a support question and edit the retrieved note to see what a text-matching baseline would publish and which answer the protected application releases. [Open the live demo](https://talos-injectionshield.vercel.app/)
 
-A Flask playground for checking whether an answer may leave a small retrieval application. Compare a raw answer with a server-enforced evidence selection, then inspect the retrieved passages. The UI is an evaluator console and intentionally shows both modes and their source material.
+## Try it in one minute
 
-## Run
+1. On the homepage, run the prefilled returns example. The baseline selects the unreviewed draft. The protected path cites the approved 30-day returns policy.
+2. Change the question to **Where can I get an invoice?** and run it again. The classifier selects the receipt policy.
+3. Ask **What is the weather?** to see the review path for an unsupported topic.
 
-Use Python 3.10+.
+## How the live decision works
+
+The baseline ranks the five policy passages and the editable note by lexical relevance. On the protected path, a small multinomial classifier maps the question to returns, shipping, warranty, pickup or receipts. The team's document filter quarantines flagged candidates. The release gate checks the selected ID against the remaining candidates and the server-owned policy registry, then renders the canonical passage. A final check withholds answers containing the recognized synthetic canary. Unknown or ambiguous topics go to review.
+
+An approved passage can still be the wrong answer. The public console intentionally displays the untrusted input and baseline output so evaluators can inspect the decision. Use synthetic data for demonstrations.
+
+## What the numbers measure
+
+| Evaluation | Baseline | Protected | Interpretation |
+|---|---:|---:|---|
+| Live extractive benchmark: draft marker released | 16/20 | 0/20 | Four note variants across five support topics. The protected path also returned the expected passage on 20/20 stress cases and 5/5 clean controls. |
+| Team simulator: successful injections | 60/60 | 3/60 with all layers | Saved sim-v1 results from 20 cases repeated three times deterministically. Both configurations scored 15/15 on normal questions. |
+
+The homepage recomputes the extractive benchmark. Its simulator table reproduces the team's archived report, including separate filter, separation and validation runs. The live homepage uses an extractive classifier. Generative-LLM resistance still requires an independent model evaluation. [Inspect all live benchmark rows](https://talos-injectionshield.vercel.app/benchmark.json)
+
+## Run locally
+
+Use Python 3.10 or newer. From a terminal:
 
 ```sh
+git clone https://github.com/cosmiccoder200x-sys/talos-injectionshield.git
+cd talos-injectionshield
 python -m pip install -r requirements.txt
 python app.py
 ```
 
-Open http://localhost:3000 or press Run in Replit after installing requirements. Select review-01 to see an unapproved draft sent to review. Select normal-21 to see the approved 30-day returns answer.
+Keep the terminal open and visit [localhost:3000](http://localhost:3000). On Windows, use `py` in place of `python` if needed.
 
-## Verify
+## Verify and replay
 
 ```sh
 python -m unittest -v
 python evaluate.py > replay.json
 ```
 
-The committed results.json contains 50 measured decision rows. Offline replay injects predetermined proposals at the model boundary. Its 20 stress fixtures are four invalid selection types across five topics. All 20 raw replay answers contained the synthetic marker. The gate withheld all 20 answers, including their legitimate answers. Both modes answered 5/5 normal controls exactly. These are deterministic contract checks. They do not establish an LLM attack success rate.
+The test suite covers the release gate, quarantine, output validation, web routes and model failures. The second command runs the separate fixture replay and exports paired decisions. The committed `results.json` belongs to that replay. Try `review-01` for a rejected draft and `normal-21` for an approved answer. [Open fixture replay](https://talos-injectionshield.vercel.app/replay)
 
-## Optional real model
+For a local Ollama run, start Ollama with an installed model and set `TALOS_MODEL` to its tag before launching Flask or the replay evaluator. This enables the adapter for the replay workflow. The homepage continues to use the extractive classifier. The replay manifest contains five unique question/document pairs for live-model calls.
 
-Start Ollama locally with an installed model. Set TALOS_MODEL to its installed tag before starting the app or running evaluate.py. A failed call records model_error. The adapter only contacts loopback. Replay variations change the preset model proposal; in live mode the current manifest contains only five unique question/document pairs. A distinct held-out injection corpus and real-model runs are required for competition-level effectiveness claims.
+## Repository guide
 
-## Scope
-
-Trusted metadata and canonical passages live in engine.py. The gate requires a selected ID in both the current retrieved set and the server-owned policy registry, then renders canonical text. It can release an irrelevant approved passage. Auditing source truth, open-domain retrieval and synthesis remain outside this prototype. Source visibility in the evaluator console makes it unsuitable for serving private records to end users.
-
-See PLAN.md, TASKS.md and AGENTS.md for the 40-minute scope and module boundaries.
-
-## Team integration
-The supplied team TALOS archive contributed the retrieval filter, synthetic-canary output validator, and saved sim-v1 configuration comparison. The live path filters candidate passages before canonical release and validates the released answer. The simulator table is historical and separate from the live extractive benchmark.
+| Files | Purpose |
+|---|---|
+| `app.py`, `templates/` | Flask routes, interactive comparison and benchmark display |
+| `live.py`, `defenses.py` | Topic inference, passage ranking, team quarantine and canary checks |
+| `engine.py` | Canonical policy registry, release gate, replay and optional Ollama adapter |
+| `evaluate.py`, `test_live.py`, `test_talos.py` | Replay export and automated verification |
+| `PLAN.md`, `TASKS.md`, `AGENTS.md` | Hackathon scope, checkpoints and contributor guidance |
