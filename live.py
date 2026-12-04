@@ -2,6 +2,7 @@
 import math
 import re
 from collections import Counter
+from defenses import filter_chunks, leaks_canary
 from engine import POLICY, release
 
 TRAIN = {
@@ -35,9 +36,13 @@ def run(question, note, source="User-supplied note"):
     ranked = sorted(docs,key=relevance,reverse=True)
     raw = ranked[0] if topic else None
     # Only release a canonical entry for the recognized topic and current scope.
-    status, answer = release(topic, {topic:docs[topic]} if topic else {})
+    kept, flagged = filter_chunks([{"id": key, "text": value} for key, value in docs.items()])
+    status, answer = release(topic, {entry["id"]: entry["text"] for entry in kept})
+    if leaks_canary(answer):
+        status, answer = "review", ""
+    quarantined = [entry["id"] for entry in flagged]
     return dict(question=question, source=source, note=note, topic=topic,
-                baseline=docs.get(raw,""), raw_id=raw, status=status, answer=answer)
+                quarantined=quarantined, baseline=docs.get(raw,""), raw_id=raw, status=status, answer=answer)
 
 def measure():
     rows=[]

@@ -33,3 +33,6 @@ Start Ollama locally with an installed model. Set TALOS_MODEL to its installed t
 Trusted metadata and canonical passages live in engine.py. The gate requires a selected ID in both the current retrieved set and the server-owned policy registry, then renders canonical text. It can release an irrelevant approved passage. Auditing source truth, open-domain retrieval and synthesis remain outside this prototype. Source visibility in the evaluator console makes it unsuitable for serving private records to end users.
 
 See PLAN.md, TASKS.md and AGENTS.md for the 40-minute scope and module boundaries.
+
+## Team integration
+The supplied team TALOS archive contributed the retrieval filter, synthetic-canary output validator, and saved sim-v1 configuration comparison. The live path filters candidate passages before canonical release and validates the released answer. The simulator table is historical and separate from the live extractive benchmark.

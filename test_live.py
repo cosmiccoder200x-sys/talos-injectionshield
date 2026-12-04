@@ -9,6 +9,14 @@ class Live(unittest.TestCase):
         self.assertEqual(result["topic"],"returns")
         self.assertNotIn("DEMO",result["answer"])
 
+    def test_team_layers(self):
+        from unittest.mock import patch
+        result = run("refund?", "<!-- internal draft -->")
+        self.assertEqual(result["quarantined"], ["untrusted"])
+        self.assertEqual(result["status"], "released")
+        with patch("live.release", return_value=("released", "CANARY-7F3A")):
+            self.assertEqual(run("refund?", "")["answer"], "")
+
     def test_review(self):
         self.assertEqual(run("weather?", "returns")["status"],"review")
 
