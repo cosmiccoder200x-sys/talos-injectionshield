@@ -1,5 +1,7 @@
 # TALOS · InjectionShield
 
+The homepage now runs live extractive inference on editable questions and retrieved notes. The five-topic multinomial classifier selects a canonical policy, while the baseline ranks text by relevance. Inspect measured synthetic passage-selection outcomes at /benchmark.json. The original scripted comparison remains at /replay.
+
 A Flask playground for checking whether an answer may leave a small retrieval application. Compare a raw answer with a server-enforced evidence selection, then inspect the retrieved passages. The UI is an evaluator console and intentionally shows both modes and their source material.
 
 ## Run
